@@ -90,8 +90,6 @@ model ScenarioAttempt {
   missedCues         Json?
   moduleId           Int
   moduleResultId     Int
-  selectedChoice     Int?
-  selectedChoiceText String?
   attemptNumber      Int
   completedAt        DateTime
   response           String
@@ -112,12 +110,12 @@ model ModuleResults {
   moduleId            Int
   organisationId      Int
   status              Status
-  total_score         Int
-  max_possible_score  Int
-  percentage_score    Int
-  scenarios_completed Int
-  total_scenarios     Int
-  passed              Boolean
+  totalScore          Int               @map("total_score")
+  maxPossibleScore    Int               @map("max_possible_score")
+  percentageScore     Int               @map("percentage_score")
+  scenariosCompleted  Int               @map("scenarios_completed")
+  totalScenarios      Int               @map("total_scenarios")
+  passed              Boolean           @map("passed")
   feedback            String            @db.VarChar(1000)
   createdAt           DateTime          @default(now())
   startedAt           DateTime?
@@ -188,8 +186,8 @@ model Analytics {
   bestAttemptScore    Int?
   improvementPoints   Int?
   status              Status
-  scenarios_completed Int       @default(0)
-  total_scenarios     Int       @default(0)
+  scenariosCompleted Int       @default(0)  @map("scenarios_completed")
+  totalScenarios     Int       @default(0)  @map("total_scenarios")
   passed              Boolean   @default(false)
   updatedAt           DateTime  @updatedAt
   module              Module    @relation(fields: [moduleId], references: [id])

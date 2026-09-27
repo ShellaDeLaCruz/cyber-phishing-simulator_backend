@@ -9,4 +9,4 @@ import { AnalyticsModule } from '../analytics/analytics.module';
   controllers: [AttemptsController],
   providers: [AttemptsService],
 })
-export class AttemptsModule { }
+export class AttemptsModule {}

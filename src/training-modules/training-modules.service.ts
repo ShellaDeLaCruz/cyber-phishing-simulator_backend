@@ -24,7 +24,7 @@ type ModuleForRead = {
   organisationId: number;
   assignedUsers: unknown;
   organisation: { name: string } | null;
-  createdBy: { firstName: string, lastName: string } | null;
+  createdBy: { firstName: string; lastName: string } | null;
   scenarios: { id: number; title: string; scenarioDescription: string }[];
 };
 
@@ -37,7 +37,7 @@ type UserSummary = {
 
 @Injectable()
 export class TrainingModulesService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   //Trainers create a new module
   async create(
@@ -202,12 +202,12 @@ export class TrainingModulesService {
           : {}),
         ...(updateTrainingModuleDto.scenarios !== undefined
           ? {
-            scenarios: {
-              connect: updateTrainingModuleDto.scenarios.map(
-                (scenarioId) => ({ id: scenarioId }),
-              ),
-            },
-          }
+              scenarios: {
+                connect: updateTrainingModuleDto.scenarios.map(
+                  (scenarioId) => ({ id: scenarioId }),
+                ),
+              },
+            }
           : {}),
       },
     });
@@ -222,7 +222,6 @@ export class TrainingModulesService {
       where: { id },
     });
   }
-
 
   //assignedUsers is a Json column, this always hands back a safe number[]
   private readAssignedUsers(value: unknown): number[] {
@@ -374,10 +373,7 @@ export class TrainingModulesService {
   }
 
   async assignUser(moduleId: number, userId: number, requester: RequestUser) {
-    const module = await this.loadModuleForRequester(
-      moduleId,
-      requester
-    );
+    const module = await this.loadModuleForRequester(moduleId, requester);
 
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
     if (!user) {
@@ -407,10 +403,7 @@ export class TrainingModulesService {
   }
 
   async unassignUser(moduleId: number, userId: number, requester: RequestUser) {
-    const module = await this.loadModuleForRequester(
-      moduleId,
-      requester
-    );
+    const module = await this.loadModuleForRequester(moduleId, requester);
 
     const assignedUsers = this.readAssignedUsers(module.assignedUsers);
 

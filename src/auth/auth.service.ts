@@ -1,8 +1,12 @@
-import { Injectable, UnauthorizedException, BadRequestException } from '@nestjs/common';
+import {
+  Injectable,
+  UnauthorizedException,
+  BadRequestException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma.service';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { Role } from '@prisma/client'
+import { Role } from '@prisma/client';
 import { LoginDto } from './dto/login.dto';
 import { RegisterUserDto } from './dto/registerUser.dto';
 import { AuthResponseDto } from './dto/auth-response.dto';
@@ -18,7 +22,7 @@ export class AuthService {
     private usersService: UsersService,
     private jwtService: JwtService,
     private tokens: TokensService,
-  ) { }
+  ) {}
 
   async login(dto: LoginDto): Promise<AuthResponseDto> {
     const user = await this.prisma.user.findFirst({
@@ -47,10 +51,11 @@ export class AuthService {
       organisationId: user.organisationId,
     });
 
-    const refreshToken = await this.tokens.issueRefreshToken(user.id)
+    const refreshToken = await this.tokens.issueRefreshToken(user.id);
     return {
       success: true,
-      token: token, refreshToken,
+      token: token,
+      refreshToken,
       user: {
         id: user.id,
         email: user.email,
@@ -105,7 +110,8 @@ export class AuthService {
 
   async forgotPassword(dto: ForgotPasswordDto) {
     const genericMessage = {
-      message: 'If an account exists for this email, a reset link has been sent.',
+      message:
+        'If an account exists for this email, a reset link has been sent.',
     };
 
     const user = await this.prisma.user.findUnique({
@@ -128,7 +134,9 @@ export class AuthService {
     const userId = await this.tokens.consumeResetToken(dto.token);
 
     if (userId === null) {
-      throw new BadRequestException('That reset link is invalid or has expired');
+      throw new BadRequestException(
+        'That reset link is invalid or has expired',
+      );
     }
 
     const passwordHash = await bcrypt.hash(dto.newPassword, 10);

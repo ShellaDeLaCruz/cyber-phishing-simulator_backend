@@ -19,7 +19,8 @@ export class CreateUserDto {
   @MinLength(3)
   @MaxLength(50)
   @Matches(/^[A-Za-z0-9._-]+$/, {
-    message: 'Username can only contain letters, numbers, dots, underscores and hyphens'
+    message:
+      'Username can only contain letters, numbers, dots, underscores and hyphens',
   })
   username!: string;
 

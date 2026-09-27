@@ -10,4 +10,4 @@ import { AnalyticsModule } from '../analytics/analytics.module';
   controllers: [ResultsController],
   providers: [ResultsService],
 })
-export class ResultsModule { }
+export class ResultsModule {}

@@ -1,14 +1,14 @@
 import {
-    Body,
-    Controller,
-    Delete,
-    Get,
-    Param,
-    ParseIntPipe,
-    Patch,
-    Post,
-    Request,
-    UseGuards,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Request,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { OrganisationsService } from './organisations.service';
@@ -24,49 +24,56 @@ import { Role } from '@prisma/client';
 @UseGuards(JwtAuthGuard)
 @Controller('organisations')
 export class OrganisationsController {
-    constructor(private readonly organisationsService: OrganisationsService) { }
+  constructor(private readonly organisationsService: OrganisationsService) {}
 
-    @Post()
-    @UseGuards(RolesGuard)
-    @Roles(Role.GLOBAL_ADMIN)
-    @ApiOperation({ summary: 'Create an organisation (global admin only)' })
-    create(@Body() createOrganisationDto: CreateOrganisationDto) {
-        return this.organisationsService.create(createOrganisationDto);
-    }
+  @Post()
+  @UseGuards(RolesGuard)
+  @Roles(Role.GLOBAL_ADMIN)
+  @ApiOperation({ summary: 'Create an organisation (global admin only)' })
+  create(@Body() createOrganisationDto: CreateOrganisationDto) {
+    return this.organisationsService.create(createOrganisationDto);
+  }
 
-    @Get()
-    @UseGuards(RolesGuard)
-    @Roles(Role.GLOBAL_ADMIN)
-    @ApiOperation({ summary: 'List every organisation with member and module counts (global admin only)' })
-    findAll() {
-        return this.organisationsService.findAll();
-    }
+  @Get()
+  @UseGuards(RolesGuard)
+  @Roles(Role.GLOBAL_ADMIN)
+  @ApiOperation({
+    summary:
+      'List every organisation with member and module counts (global admin only)',
+  })
+  findAll() {
+    return this.organisationsService.findAll();
+  }
 
-    @Get(':id')
-    @UseGuards(RolesGuard)
-    @Roles(Role.TRAINER, Role.GLOBAL_ADMIN)
-    @ApiOperation({ summary: 'Read one organisation with member counts' })
-    findOne(@Request() req, @Param('id', ParseIntPipe) id: number) {
-        return this.organisationsService.findOne(id, req.user);
-    }
+  @Get(':id')
+  @UseGuards(RolesGuard)
+  @Roles(Role.TRAINER, Role.GLOBAL_ADMIN)
+  @ApiOperation({ summary: 'Read one organisation with member counts' })
+  findOne(@Request() req, @Param('id', ParseIntPipe) id: number) {
+    return this.organisationsService.findOne(id, req.user);
+  }
 
-    @Patch(':id')
-    @UseGuards(RolesGuard)
-    @Roles(Role.TRAINER, Role.GLOBAL_ADMIN)
-    @ApiOperation({ summary: 'Rename an organisation' })
-    update(
-        @Request() req,
-        @Param('id', ParseIntPipe) id: number,
-        @Body() updateOrganisationDto: UpdateOrganisationDto,
-    ) {
-        return this.organisationsService.update(id, updateOrganisationDto, req.user);
-    }
+  @Patch(':id')
+  @UseGuards(RolesGuard)
+  @Roles(Role.TRAINER, Role.GLOBAL_ADMIN)
+  @ApiOperation({ summary: 'Rename an organisation' })
+  update(
+    @Request() req,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() updateOrganisationDto: UpdateOrganisationDto,
+  ) {
+    return this.organisationsService.update(
+      id,
+      updateOrganisationDto,
+      req.user,
+    );
+  }
 
-    @Delete(':id')
-    @UseGuards(RolesGuard)
-    @Roles(Role.GLOBAL_ADMIN)
-    @ApiOperation({ summary: 'Delete an organisation (global admin only)' })
-    remove(@Param('id', ParseIntPipe) id: number) {
-        return this.organisationsService.remove(id);
-    }
+  @Delete(':id')
+  @UseGuards(RolesGuard)
+  @Roles(Role.GLOBAL_ADMIN)
+  @ApiOperation({ summary: 'Delete an organisation (global admin only)' })
+  remove(@Param('id', ParseIntPipe) id: number) {
+    return this.organisationsService.remove(id);
+  }
 }

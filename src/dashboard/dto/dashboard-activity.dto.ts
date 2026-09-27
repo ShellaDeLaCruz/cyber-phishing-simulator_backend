@@ -19,7 +19,10 @@ export class DashboardActivityItemDto {
   @ApiProperty({ example: 'Spotting Phishing Emails' })
   moduleTitle!: string;
 
-  @ApiProperty({ example: 'completed', enum: ['assigned', 'started', 'completed'] })
+  @ApiProperty({
+    example: 'completed',
+    enum: ['assigned', 'started', 'completed'],
+  })
   action!: string;
 
   @ApiProperty({ example: '2026-08-22T12:14:00.000Z' })

@@ -33,4 +33,4 @@ import { TokensService } from './tokens.service';
   providers: [AuthService, PrismaService, JwtStrategy, TokensService],
   controllers: [AuthController],
 })
-export class AuthModule { }
+export class AuthModule {}

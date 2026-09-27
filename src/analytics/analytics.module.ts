@@ -7,4 +7,4 @@ import { PrismaModule } from '../prisma.module';
   providers: [AnalyticsService],
   exports: [AnalyticsService], // Export so attempts and results can refresh it
 })
-export class AnalyticsModule { }
+export class AnalyticsModule {}

@@ -72,7 +72,9 @@ describe('ScenariosService', () => {
     it('should let a global admin read a scenario in any organisation', async () => {
       prisma.scenario.findUnique.mockResolvedValue(scenario);
 
-      await expect(service.findOne(9, null, 1, Role.GLOBAL_ADMIN)).resolves.toEqual({
+      await expect(
+        service.findOne(9, null, 1, Role.GLOBAL_ADMIN),
+      ).resolves.toEqual({
         id: 9,
         moduleId: 3,
       });
@@ -93,7 +95,9 @@ describe('ScenariosService', () => {
     };
 
     beforeEach(() => {
-      prisma.module.findMany.mockResolvedValue([{ id: 3, assignedUsers: [10] }]);
+      prisma.module.findMany.mockResolvedValue([
+        { id: 3, assignedUsers: [10] },
+      ]);
     });
 
     it('should never send a learner the answer when listing', async () => {
@@ -113,7 +117,9 @@ describe('ScenariosService', () => {
 
       expect(result).not.toHaveProperty('correctAnswer');
       expect(result).not.toHaveProperty('correctCues');
-      expect(result).toEqual(expect.objectContaining({ scenarioId: 9, answerMode: 'simple' }));
+      expect(result).toEqual(
+        expect.objectContaining({ scenarioId: 9, answerMode: 'simple' }),
+      );
     });
 
     it('should give a learner without an organisation nothing, not every scenario', async () => {
@@ -124,7 +130,9 @@ describe('ScenariosService', () => {
     });
 
     it("should refuse a scenario outside the learner's assigned modules", async () => {
-      prisma.module.findMany.mockResolvedValue([{ id: 99, assignedUsers: [10] }]);
+      prisma.module.findMany.mockResolvedValue([
+        { id: 99, assignedUsers: [10] },
+      ]);
       prisma.scenario.findUnique.mockResolvedValue(fullScenario);
 
       await expect(service.findOne(9, 4, 10, Role.LEARNER)).rejects.toThrow(

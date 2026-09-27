@@ -25,7 +25,7 @@ type Requester = {
 
 @Injectable()
 export class UsersService {
-  constructor(private readonly prisma: PrismaService) { }
+  constructor(private readonly prisma: PrismaService) {}
   //Finds user by email
   findByEmail = (email: string) =>
     this.prisma.user.findUnique({ where: { email } });
@@ -100,7 +100,11 @@ export class UsersService {
     requestingUser: { role: Role; organisationId: number | null },
     orgnaisationIdFilter?: number,
   ) {
-    return this.findUsersByRole(Role.TRAINER, requestingUser, orgnaisationIdFilter);
+    return this.findUsersByRole(
+      Role.TRAINER,
+      requestingUser,
+      orgnaisationIdFilter,
+    );
   }
 
   private async findUsersByRole(
@@ -192,7 +196,7 @@ export class UsersService {
           userId: true,
           moduleId: true,
           status: true,
-          percentage_score: true,
+          percentageScore: true,
           createdAt: true,
         },
       }),
@@ -251,9 +255,7 @@ export class UsersService {
       const progressPercentage =
         assignedModuleIds.size === 0
           ? 0
-          : Math.round(
-              (completedAssignedCount / assignedModuleIds.size) * 100,
-            );
+          : Math.round((completedAssignedCount / assignedModuleIds.size) * 100);
 
       const completedResults = results.filter(
         (result) => result.status === Status.COMPLETED,
@@ -263,7 +265,7 @@ export class UsersService {
           ? null
           : Math.round(
               completedResults.reduce(
-                (sum, result) => sum + result.percentage_score,
+                (sum, result) => sum + result.percentageScore,
                 0,
               ) / completedResults.length,
             );
@@ -488,7 +490,9 @@ export class UsersService {
 
   async removeUser(id: number, requester: Requester) {
     if (id === requester.userId) {
-      throw new BadRequestException('Sorry, you cannot delete your own account');
+      throw new BadRequestException(
+        'Sorry, you cannot delete your own account',
+      );
     }
 
     const user = await this.prisma.user.findUnique({ where: { id } });

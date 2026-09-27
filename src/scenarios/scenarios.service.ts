@@ -1,4 +1,10 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { Prisma, Role, Scenario } from '@prisma/client';
 import { CreateScenarioDto } from './dto/create-scenario.dto';
 import { UpdateScenarioDto } from './dto/update-scenario.dto';
@@ -6,7 +12,7 @@ import { PrismaService } from '../prisma.service';
 
 @Injectable()
 export class ScenariosService {
-  constructor(private prisma: PrismaService) { }
+  constructor(private prisma: PrismaService) {}
 
   //Checks modules belong to an Organisation. organisationId is null for a
   //global admin, who may use a module from any organisation.
@@ -47,13 +53,16 @@ export class ScenariosService {
     };
   }
 
-  async create(createScenarioDto: CreateScenarioDto, organisationId: number | null) {
+  async create(
+    createScenarioDto: CreateScenarioDto,
+    organisationId: number | null,
+  ) {
     const { correctAnswer, correctCues, ...scenarioData } = createScenarioDto;
 
     const hasAnswer = correctAnswer !== undefined && correctAnswer !== null;
     const hasCues = Array.isArray(correctCues) && correctCues.length > 0;
 
-    //simple scenario = correctAnswer 
+    //simple scenario = correctAnswer
     //detailed scenario = correctCues
     if (hasAnswer === hasCues) {
       throw new BadRequestException(
@@ -61,7 +70,10 @@ export class ScenariosService {
       );
     }
 
-    await this.ensureModuleInOrganisation(scenarioData.moduleId, organisationId);
+    await this.ensureModuleInOrganisation(
+      scenarioData.moduleId,
+      organisationId,
+    );
 
     return this.prisma.scenario.create({
       data: {
@@ -104,7 +116,8 @@ export class ScenariosService {
 
       const scenarios = await this.prisma.scenario.findMany({
         where: {
-          moduleId: moduleId !== undefined ? moduleId : { in: assignedModuleIds },
+          moduleId:
+            moduleId !== undefined ? moduleId : { in: assignedModuleIds },
         },
       });
 
@@ -150,7 +163,10 @@ export class ScenariosService {
       throw new NotFoundException(`Scenario ${id} not found`);
     }
 
-    if (organisationId !== null && scenario.module.organisationId !== organisationId) {
+    if (
+      organisationId !== null &&
+      scenario.module.organisationId !== organisationId
+    ) {
       throw new ForbiddenException(
         'You do not have permission to access this scenario',
       );
@@ -192,7 +208,10 @@ export class ScenariosService {
     if (!existing) {
       throw new NotFoundException(`Scenario ${id} not found`);
     }
-    if (organisationId !== null && existing.module.organisationId !== organisationId) {
+    if (
+      organisationId !== null &&
+      existing.module.organisationId !== organisationId
+    ) {
       throw new ForbiddenException(
         'You do not have permission to update this scenario',
       );
@@ -235,15 +254,19 @@ export class ScenariosService {
   async remove(id: number, organisationId: number | null) {
     const existing = await this.prisma.scenario.findUnique({
       where: { id },
-      include: { module: true }
+      include: { module: true },
     });
 
     if (!existing) {
       throw new NotFoundException(`Scenario ${id} not found`);
     }
 
-    if (organisationId !== null && existing.module.organisationId !== organisationId) {
-      throw new ForbiddenException('You do not have permission to delete this scenario',
+    if (
+      organisationId !== null &&
+      existing.module.organisationId !== organisationId
+    ) {
+      throw new ForbiddenException(
+        'You do not have permission to delete this scenario',
       );
     }
 

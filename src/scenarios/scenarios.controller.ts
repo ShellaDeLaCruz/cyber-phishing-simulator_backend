@@ -31,7 +31,7 @@ import { Role } from '@prisma/client';
 @UseGuards(JwtAuthGuard) //every route below requires a valid JWT
 @Controller('scenarios')
 export class ScenariosController {
-  constructor(private readonly scenariosService: ScenariosService) { }
+  constructor(private readonly scenariosService: ScenariosService) {}
 
   //A global admin works across every organisation, so their own
   //organisationId never restricts which scenarios they can reach. null
@@ -42,7 +42,9 @@ export class ScenariosController {
       return null;
     }
     if (user.organisationId == null) {
-      throw new ForbiddenException('Your account is not linked to an organisation');
+      throw new ForbiddenException(
+        'Your account is not linked to an organisation',
+      );
     }
     return user.organisationId;
   }
@@ -94,7 +96,7 @@ export class ScenariosController {
       id,
       this.scopeFor(req.user),
       req.user.userId,
-      req.user.role
+      req.user.role,
     );
   }
 

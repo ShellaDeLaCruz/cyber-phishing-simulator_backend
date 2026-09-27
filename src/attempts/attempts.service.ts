@@ -12,7 +12,10 @@ import { AnalyticsService } from '../analytics/analytics.service';
 
 @Injectable()
 export class AttemptsService {
-  constructor(private prisma: PrismaService, private analytics: AnalyticsService,) { }
+  constructor(
+    private prisma: PrismaService,
+    private analytics: AnalyticsService,
+  ) { }
 
   // Create a new attempt row when a learner starts a module, or hand back
   // the learner's existing IN_PROGRESS attempt for that module if one exists
@@ -46,11 +49,11 @@ export class AttemptsService {
         organisationId: module.organisationId,
         moduleAttemptNumber: previousAttempts + 1,
         status: Status.IN_PROGRESS,
-        total_score: 0,
-        max_possible_score: 0,
-        percentage_score: 0,
-        scenarios_completed: 0,
-        total_scenarios: 0,
+        totalScore: 0,
+        maxPossibleScore: 100,
+        percentageScore: 0,
+        scenariosCompleted: 0,
+        totalScenarios: 0,
         passed: false,
         feedback: '',
         startedAt: new Date(),
@@ -78,7 +81,8 @@ export class AttemptsService {
 
     //validate scenarioId actually belongs to moduleId
     if (scenario.moduleId !== dto.moduleId) {
-      throw new BadRequestException(`Scenario ${dto.scenarioId} does not belong to module ${dto.moduleId}`,
+      throw new BadRequestException(
+        `Scenario ${dto.scenarioId} does not belong to module ${dto.moduleId}`,
       );
     }
 
@@ -89,12 +93,17 @@ export class AttemptsService {
     let score: number;
 
     if (correctAnswer) {
-      isCorrect = dto.response.trim().toLowerCase() === correctAnswer.trim().toLowerCase();
+      isCorrect =
+        dto.response.trim().toLowerCase() ===
+        correctAnswer.trim().toLowerCase();
       score = isCorrect ? 100 : 0;
     } else {
       const correctCues = (scenario.correctCues ?? []) as unknown as string[];
       missedCues = correctCues.filter((cue) => !selectedCues.includes(cue));
-      const cueAccuracy = correctCues.length === 0 ? 1 : (correctCues.length - missedCues.length) / correctCues.length;
+      const cueAccuracy =
+        correctCues.length === 0
+          ? 1
+          : (correctCues.length - missedCues.length) / correctCues.length;
       score = Math.round(cueAccuracy * 100);
       isCorrect = score >= 80;
     }
@@ -148,7 +157,10 @@ export class AttemptsService {
     });
 
     //Only count a learner's most recent attempt for each scenario
-    const latestByScenario = new Map<number, (typeof moduleResult.scenarioAttempts)[number]>();
+    const latestByScenario = new Map<
+      number,
+      (typeof moduleResult.scenarioAttempts)[number]
+    >();
     for (const attempt of moduleResult.scenarioAttempts) {
       const existing = latestByScenario.get(attempt.scenarioId);
       if (!existing || attempt.attemptNumber > existing.attemptNumber) {
@@ -159,22 +171,24 @@ export class AttemptsService {
 
     const scenariosCompleted = latestAttempts.length;
     const totalScore = latestAttempts.reduce((sum, a) => sum + a.score, 0);
-    const percentageScore = scenariosCompleted === 0 ? 0 : Math.round(totalScore / scenariosCompleted);
-    const isComplete = totalScenarios > 0 && scenariosCompleted >= totalScenarios;
+    const percentageScore = totalScenarios === 0 ? 0 :
+      Math.round(totalScore / totalScenarios);
+    const isComplete =
+      totalScenarios > 0 && scenariosCompleted >= totalScenarios;
 
     await this.prisma.moduleResults.update({
       where: { id: moduleResultId },
       data: {
-        total_score: totalScore,
-        max_possible_score: percentageScore,
-        percentage_score: percentageScore,
-        scenarios_completed: scenariosCompleted,
-        total_scenarios: totalScenarios,
+        totalScore: percentageScore,
+        maxPossibleScore: 100,
+        percentageScore,
+        scenariosCompleted: scenariosCompleted,
+        totalScenarios: totalScenarios,
         passed: percentageScore >= 80,
         status: isComplete ? Status.COMPLETED : Status.IN_PROGRESS,
         completedAt: isComplete ? new Date() : moduleResult.completedAt,
       },
-    })
+    });
 
     await this.analytics.refreshForUserModule(
       moduleResult.userId,
@@ -211,7 +225,11 @@ export class AttemptsService {
         `You do not have permission to view this attempt`,
       );
     }
-    if (isTrainer && requestingRole !== 'GLOBAL_ADMIN' && attempt.organisationId !== organisationId) {
+    if (
+      isTrainer &&
+      requestingRole !== 'GLOBAL_ADMIN' &&
+      attempt.organisationId !== organisationId
+    ) {
       throw new ForbiddenException(
         'You are not authorised, this attempt belongs to another organisation',
       );

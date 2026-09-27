@@ -26,7 +26,7 @@ export class LearnerResponseDto {
   @ApiProperty({
     example: 62,
     description:
-      'Percentage of this learner\'s assigned training modules that are complete',
+      "Percentage of this learner's assigned training modules that are complete",
   })
   progressPercentage!: number;
 
@@ -35,7 +35,7 @@ export class LearnerResponseDto {
     example: 78,
     nullable: true,
     description:
-      'Average score across the learner\'s finalized module attempts, null if they have none yet',
+      "Average score across the learner's finalized module attempts, null if they have none yet",
   })
   averageScore!: number | null;
 

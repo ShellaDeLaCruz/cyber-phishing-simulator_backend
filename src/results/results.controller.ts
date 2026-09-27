@@ -29,7 +29,7 @@ import { ModuleResultsSummaryDto } from './dto/module-results-summary.dto';
 @UseGuards(JwtAuthGuard)
 @Controller('results')
 export class ResultsController {
-  constructor(private readonly resultsService: ResultsService) { }
+  constructor(private readonly resultsService: ResultsService) {}
 
   @Post('attempts/:attemptId/finalise')
   @ApiOperation({ summary: 'Finalise an attempt and store the result' })
@@ -39,11 +39,11 @@ export class ResultsController {
 
   @Get('me')
   @ApiOperation({
-    summary: "Detailed results for learner, sorted by module and scenario",
+    summary: 'Detailed results for learner, sorted by module and scenario',
   })
   @ApiQuery({ name: 'moduleId', required: false, type: Number })
   @ApiOkResponse({ type: LearnerResultsSummaryDto })
-  getMyResults(@Request() req, @Query('moduleId') moduleId?: string,) {
+  getMyResults(@Request() req, @Query('moduleId') moduleId?: string) {
     return this.resultsService.getMySummary(
       req.user.userId,
       moduleId ? +moduleId : undefined,
@@ -55,7 +55,7 @@ export class ResultsController {
   @Roles(Role.TRAINER, Role.GLOBAL_ADMIN)
   @ApiOperation({
     summary:
-      "Trainer's view of a specific learner's results (same organisation only)"
+      "Trainer's view of a specific learner's results (same organisation only)",
   })
   @ApiQuery({ name: 'moduleId', required: false, type: Number })
   @ApiOkResponse({ type: LearnerResultsSummaryDto })

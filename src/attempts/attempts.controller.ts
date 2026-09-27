@@ -21,7 +21,7 @@ import { Role } from '@prisma/client';
 @UseGuards(JwtAuthGuard) // every route below requires a valid JWT
 @Controller('attempts')
 export class AttemptsController {
-  constructor(private readonly attemptsService: AttemptsService) { }
+  constructor(private readonly attemptsService: AttemptsService) {}
 
   @Post()
   @ApiOperation({ summary: 'Start a new attempt for a module' })
@@ -50,7 +50,8 @@ export class AttemptsController {
 
   @Get()
   @ApiOperation({
-    summary: 'List scenario attempts for a module (own attempts, or a specific learner if trainer/globalAdmin)',
+    summary:
+      'List scenario attempts for a module (own attempts, or a specific learner if trainer/globalAdmin)',
   })
   findAttemptsForModule(@Request() req, @Query() query: FindAttemptsDto) {
     return this.attemptsService.findAttemptsForModule(
@@ -67,7 +68,8 @@ export class AttemptsController {
       'View one attempt and its results (own attempts, or any attempt if trainer from the same organisation)',
   })
   findOne(@Request() req, @Param('id') id: string) {
-    const isTrainer = req.user.role === Role.TRAINER || req.user.role === Role.GLOBAL_ADMIN;
+    const isTrainer =
+      req.user.role === Role.TRAINER || req.user.role === Role.GLOBAL_ADMIN;
     return this.attemptsService.findOne(
       +id,
       req.user.userId,

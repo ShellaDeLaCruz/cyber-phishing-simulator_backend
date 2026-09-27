@@ -34,7 +34,7 @@ import { UserDetailReportDto } from './dto/user-detail-report.dto';
 @Roles(Role.TRAINER, Role.GLOBAL_ADMIN)
 @Controller('organisations/:orgId/reports')
 export class ReportsController {
-  constructor(private readonly reportsService: ReportsService) { }
+  constructor(private readonly reportsService: ReportsService) {}
 
   @Get('overview')
   @ApiOperation({

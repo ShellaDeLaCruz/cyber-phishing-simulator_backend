@@ -10,7 +10,11 @@ import {
   IsArray,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-import { ScenarioCategory, ScenarioDifficulty, ScenarioInteractionType } from '@prisma/client';
+import {
+  ScenarioCategory,
+  ScenarioDifficulty,
+  ScenarioInteractionType,
+} from '@prisma/client';
 import { IsFictionalEmail } from './validators/is-fictional-email.validator';
 import { IsSafeText } from './validators/is-safe-text.validator';
 

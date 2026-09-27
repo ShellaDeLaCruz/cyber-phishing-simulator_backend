@@ -1,6 +1,15 @@
-import { IsString, IsNotEmpty, IsOptional, IsArray, ArrayUnique, IsInt, IsPositive, Matches, MaxLength } from 'class-validator';
+import {
+  IsString,
+  IsNotEmpty,
+  IsOptional,
+  IsArray,
+  ArrayUnique,
+  IsInt,
+  IsPositive,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-
 
 //Characters SQL injection requires are rejected
 export const SAFE_TEXT_REGEX = /^[A-Za-z0-9 ]+$/;
@@ -22,8 +31,7 @@ export class CreateTrainingModuleDto {
   @IsNotEmpty()
   @MaxLength(1000)
   @Matches(SAFE_TEXT_REGEX, {
-    message:
-      'description may only contain letters, numbers and spaces',
+    message: 'description may only contain letters, numbers and spaces',
   })
   description!: string;
 

@@ -10,7 +10,10 @@ import { AnalyticsService } from '../analytics/analytics.service';
 
 @Injectable()
 export class ResultsService {
-  constructor(private prisma: PrismaService, private analytics: AnalyticsService,) { }
+  constructor(
+    private prisma: PrismaService,
+    private analytics: AnalyticsService,
+  ) { }
 
   //Completed module, results row stored
   async finaliseAttempt(attemptId: number, userId: number) {
@@ -33,20 +36,33 @@ export class ResultsService {
       );
     }
 
-    const totalScore = attempt.scenarioAttempts.filter(
-      (sa) => sa.isCorrect,
-    ).length;
-    const scenariosTotal = attempt.scenarioAttempts.length;
-    const percentageScore = Math.round((totalScore / scenariosTotal) * 100);
+    //Only count the learner's latest answer for each scenario
+    const latestByScenario = new Map<number, (typeof attempt.scenarioAttempts)[number]>();
+    for (const sa of attempt.scenarioAttempts) {
+      const existing = latestByScenario.get(sa.scenarioId);
+      if (!existing || sa.attemptNumber > existing.attemptNumber) {
+        latestByScenario.set(sa.scenarioId, sa);
+      }
+    }
+    const latestAttempts = Array.from(latestByScenario.values());
+
+    //Each scenario is worth an equal share of 100, unanswered scenarios score 0
+    const totalScenarios = await this.prisma.scenario.count({
+      where: { moduleId: attempt.moduleId },
+    });
+    const scenariosCompleted = latestAttempts.length;
+    const totalScore = latestAttempts.reduce((sum, sa) => sum + sa.score, 0);
+    const percentageScore = totalScenarios === 0 ? 0 : Math.round(totalScore / totalScenarios);
+
 
     const finalised = await this.prisma.moduleResults.update({
       where: { id: attemptId },
       data: {
-        total_score: totalScore,
-        max_possible_score: scenariosTotal,
-        percentage_score: percentageScore,
-        scenarios_completed: scenariosTotal,
-        total_scenarios: scenariosTotal,
+        totalScore: percentageScore,
+        maxPossibleScore: 100,
+        percentageScore: percentageScore,
+        scenariosCompleted: scenariosCompleted,
+        totalScenarios: totalScenarios,
         passed: percentageScore >= 80,
         status: Status.COMPLETED,
         completedAt: new Date(),
@@ -112,7 +128,10 @@ export class ResultsService {
       throw new NotFoundException('Learner not found');
     }
 
-    if (requestingRole !== 'GLOBAL_ADMIN' && learner.organisationId !== requestingOrgId) {
+    if (
+      requestingRole !== 'GLOBAL_ADMIN' &&
+      learner.organisationId !== requestingOrgId
+    ) {
       throw new ForbiddenException('That learner is not in your organisation');
     }
     return this.buildSummary(learnerId, moduleId);
@@ -121,7 +140,11 @@ export class ResultsService {
   //Trainer view of all learner's results for a module.
   //Restricted to own organisation only,
   //siple aggregare stats (total attempts, average score etc)
-  async getModuleResults(moduleId: number, organisationId: number, requestingRole: string) {
+  async getModuleResults(
+    moduleId: number,
+    organisationId: number,
+    requestingRole: string,
+  ) {
     const module = await this.prisma.module.findUnique({
       where: { id: moduleId },
     });
@@ -144,7 +167,7 @@ export class ResultsService {
       completions === 0
         ? 0
         : Math.round(
-          results.reduce((sum, r) => sum + r.percentage_score, 0) /
+          results.reduce((sum, r) => sum + r.percentageScore, 0) /
           completions,
         );
 
