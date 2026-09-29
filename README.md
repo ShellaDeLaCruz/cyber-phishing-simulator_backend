@@ -72,408 +72,418 @@ A valid JWT is needed for "any logged-in user".
 Users are also restricted to their own organisation (with the exception of GLOBAL_ADMIN)
 
 ---
-## **🔐Authentication** (`/auth`)
-
+A valid JWT is needed wherever **Auth Required** is "Yes". "Trainer/Admin" means the TRAINER or GLOBAL_ADMIN role. Users are also restricted to their own organisation, except GLOBAL_ADMIN. Full interactive documentation is at `/api` (Swagger) and the raw specification is at `/api-json`.
+ 
+## **⚕️Health check**
+ 
 <table>
   <tr>
     <th>Method</th>
     <th>Endpoint</th>
     <th>Description</th>
-    <th>Access</th>
+    <th>Auth Required</th>
   </tr>
   <tr>
-    <td><strong>POST</strong></td>
-    <td>/auth/register</td>
-    <td>Register a new learner</td>
-    <td>Public</td>
-  </tr>
-  <tr>
-    <td><strong>POST</strong></td>
-    <td>/auth/login</td>
-    <td>Login user and return JWT (access and refresh token)</td>
-    <td>Public</td>
-  </tr>
-  <tr>
-    <td><strong>POST</strong></td>
-    <td>/auth/logout</td>
-    <td>Log out (revoke the refresh token)</td>
-    <td>Any logged-in user</td>
-  </tr>
-  <tr>
-    <td><strong>POST</strong></td>
-    <td>/auth/refresh</td>
-    <td>Get a new access token</td>
-    <td>Public (needs refresh token)</td>
-  </tr>
-  <tr>
-    <td><strong>POST</strong></td>
-    <td>/auth/forgot-password</td>
-    <td>Start a password reset</td>
-    <td>Public</td>
-  </tr>
-  <tr>
-    <td><strong>POST</strong></td>
-    <td>/auth/reset-password</td>
-    <td>Finish a password reset</td>
-    <td>Public (needs reset token)</td>
+    <td><strong>GET</strong></td>
+    <td>/</td>
+    <td>Check the API is running</td>
+    <td>No</td>
   </tr>
 </table>
-
+ 
 ---
-
-## **🧑‍🤝‍🧑Users** (`/users`)
-
+ 
+## **🧑‍🤝‍🧑Users**
+ 
 <table>
   <tr>
     <th>Method</th>
     <th>Endpoint</th>
     <th>Description</th>
-    <th>Access</th>
+    <th>Auth Required</th>
   </tr>
   <tr>
     <td><strong>GET</strong></td>
     <td>/users/me</td>
-    <td>Get my own profile</td>
-    <td>Any logged-in user</td>
+    <td>Get the logged-in user's profile</td>
+    <td>Yes</td>
   </tr>
   <tr>
     <td><strong>GET</strong></td>
     <td>/users/learners</td>
-    <td>List learners</td>
-    <td>Trainer/Admin</td>
+    <td>List learners in your organisation, with progress, score, activity and weakness analytics</td>
+    <td>Yes (Trainer/Admin)</td>
   </tr>
   <tr>
     <td><strong>GET</strong></td>
     <td>/users/trainers</td>
-    <td>List trainers</td>
-    <td>Trainer/Admin</td>
+    <td>List trainers in your organisation</td>
+    <td>Yes (Trainer/Admin)</td>
   </tr>
   <tr>
     <td><strong>POST</strong></td>
     <td>/users</td>
-    <td>Create a user</td>
-    <td>Trainer/Admin</td>
+    <td>Create a learner or trainer account</td>
+    <td>Yes (Trainer/Admin)</td>
   </tr>
   <tr>
     <td><strong>GET</strong></td>
     <td>/users/:id</td>
-    <td>Get a user</td>
-    <td>Any logged-in user</td>
+    <td>Get one user</td>
+    <td>Yes (Trainer/Admin, or the user themselves)</td>
   </tr>
   <tr>
     <td><strong>PATCH</strong></td>
     <td>/users/:id</td>
-    <td>Update user details</td>
-    <td>Any logged-in user</td>
+    <td>Update email, password or name</td>
+    <td>Yes</td>
   </tr>
   <tr>
     <td><strong>DELETE</strong></td>
     <td>/users/:id</td>
-    <td>Delete user</td>
-    <td>Trainer/Admin</td>
+    <td>Delete a user</td>
+    <td>Yes (Trainer/Admin)</td>
   </tr>
 </table>
-
+ 
 ---
-
-
-## **💼Organisations** (`/organisations`)
-<table>
-<tr>
-<th>Method</th>
-<th>Endpoint</th>
-<th>Description</th>
-<th>Access</th>
-</tr>
-<tr>
-<td><strong>POST</strong></td>
-<td>/organisations</td>
-    <td>Create an organisation</td>
-    <td>Global admin</td>
-  </tr>
-  <tr>
-<td><strong>GET</strong></td>
-<td>/organisations/:id</td>
-    <td>Get an organisation</td>
-    <td>Trainer/Admin</td>
-  </tr>
-  <tr>
-<td><strong>PATCH</strong></td>
-<td>/organisations/:id</td>
-    <td>Update an organisation</td>
-    <td>Trainer/Admin</td>
-  </tr>
-  <tr>
-<td><strong>DELETE</strong></td>
-<td>/organisations/:id</td>
-    <td>Delete an organisation</td>
-    <td>Global admin</td>
-  </tr>
-</table>
-
----
-## **📚Training Modules** (`/training-modules`)
-<table>
-<tr>
-<th>Method</th> 
-<th>Endpoint</th> 
-<th>Description</th> 
-<th>Access</th> 
-</tr>
-<tr>
-<td><strong>POST</strong></td>  
-<td>/training-modules</td>  
-<td>Create a module</td> 
-<td>Trainer/Admin</td>
-</tr>
-<tr>
-<td><strong>GET</strong></td>  
-<td>/training-modules</td>  
-<td>List modules</td> 
-<td>Any logged-in user</td>
-</tr>
-<tr>
-<td><strong>GET</strong></td>  
-<td>/training-modules/:id</td> 
-<td>Get a module</td>
-<td>Any logged-in user</td>
-</tr>
-<tr>
-<td><strong>PATCH</strong></td>
-<td>/training-modules/:id</td> 
-<td>Update a module</td> 
-<td>Trainer/Admin</td>
-</tr>
-<tr>
-<td><strong>DELETE</strong></td>
-<td>/training-modules/:id</td> 
-<td>Delete a module</td> 
-<td>Trainer/Admin</td>
-</tr>
-<tr>
-<td><strong>POST</strong></td>  
-<td>/training-modules/:moduleId/assignments</td> 
-<td>Assign a learner to a module</td>
-<td>Trainer/Admin</td>
-</tr>
-<tr>
-<td><strong>DELETE</strong></td>  
-<td>/training-modules/:moduleId/assignments/:userId</td>
-<td>Remove a learner from a module</td>
-<td>Trainer/Admin</td>
-</tr>
-</table>
-
----
-
-
-## **🎞️Scenarios** (`/scenarios`)
-
+ 
+## **🔐Authentication**
+ 
 <table>
   <tr>
     <th>Method</th>
     <th>Endpoint</th>
     <th>Description</th>
-    <th>Access</th>
+    <th>Auth Required</th>
   </tr>
-    <tr>
+  <tr>
+    <td><strong>POST</strong></td>
+    <td>/auth/login</td>
+    <td>Log in with username or email; returns access and refresh tokens</td>
+    <td>No</td>
+  </tr>
+  <tr>
+    <td><strong>POST</strong></td>
+    <td>/auth/register</td>
+    <td>Register a new learner account</td>
+    <td>No</td>
+  </tr>
+  <tr>
+    <td><strong>POST</strong></td>
+    <td>/auth/logout</td>
+    <td>Log out by revoking the refresh token</td>
+    <td>Yes</td>
+  </tr>
+  <tr>
+    <td><strong>POST</strong></td>
+    <td>/auth/forgot-password</td>
+    <td>Request a password reset token</td>
+    <td>No</td>
+  </tr>
+  <tr>
+    <td><strong>POST</strong></td>
+    <td>/auth/reset-password</td>
+    <td>Set a new password using a reset token</td>
+    <td>No (needs reset token)</td>
+  </tr>
+  <tr>
+    <td><strong>POST</strong></td>
+    <td>/auth/refresh</td>
+    <td>Exchange a refresh token for a new token pair</td>
+    <td>No (needs refresh token)</td>
+  </tr>
+</table>
+ 
+---
+ 
+## **🎞️Scenarios**
+ 
+<table>
+  <tr>
+    <th>Method</th>
+    <th>Endpoint</th>
+    <th>Description</th>
+    <th>Auth Required</th>
+  </tr>
+  <tr>
     <td><strong>POST</strong></td>
     <td>/scenarios</td>
-    <td>Create a new scenario</td>
-    <td>Trainer/Admin</td>
+    <td>Create a scenario</td>
+    <td>Yes (Trainer/Admin)</td>
   </tr>
-      <tr>
+  <tr>
     <td><strong>GET</strong></td>
     <td>/scenarios</td>
-    <td>List scenarios</td>
-    <td>Any logged-in user</td>
+    <td>List all scenarios, optionally filtered by module</td>
+    <td>Yes</td>
   </tr>
   <tr>
     <td><strong>GET</strong></td>
     <td>/scenarios/:id</td>
-    <td>Get a scenario</td>
-    <td>Any logged-in user</td>
+    <td>Get one scenario</td>
+    <td>Yes</td>
   </tr>
   <tr>
     <td><strong>PATCH</strong></td>
     <td>/scenarios/:id</td>
     <td>Update a scenario</td>
-    <td>Trainer/Admin</td>
+    <td>Yes (Trainer/Admin)</td>
   </tr>
   <tr>
     <td><strong>DELETE</strong></td>
     <td>/scenarios/:id</td>
     <td>Delete a scenario</td>
-    <td>Trainer/Admin</td>
+    <td>Yes (Trainer/Admin)</td>
   </tr>
 </table>
-
+ 
 ---
-
-
-## **🔄Attempts (`/attempts`)**
-
+ 
+## **📚Training Modules**
+ 
 <table>
   <tr>
     <th>Method</th>
     <th>Endpoint</th>
     <th>Description</th>
-    <th>Access</th>
+    <th>Auth Required</th>
+  </tr>
+  <tr>
+    <td><strong>POST</strong></td>
+    <td>/training-modules</td>
+    <td>Create a training module</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>GET</strong></td>
+    <td>/training-modules</td>
+    <td>List training modules, optionally only the current user's assigned modules</td>
+    <td>Yes</td>
+  </tr>
+  <tr>
+    <td><strong>GET</strong></td>
+    <td>/training-modules/:id</td>
+    <td>Get one module, including its scenarios</td>
+    <td>Yes</td>
+  </tr>
+  <tr>
+    <td><strong>PATCH</strong></td>
+    <td>/training-modules/:id</td>
+    <td>Update a training module</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>DELETE</strong></td>
+    <td>/training-modules/:id</td>
+    <td>Delete a training module</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>POST</strong></td>
+    <td>/training-modules/:moduleId/assignments</td>
+    <td>Assign a learner to a module</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>DELETE</strong></td>
+    <td>/training-modules/:moduleId/assignments/:userId</td>
+    <td>Unassign a learner from a module</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+</table>
+ 
+---
+ 
+## **🔄Attempts**
+ 
+<table>
+  <tr>
+    <th>Method</th>
+    <th>Endpoint</th>
+    <th>Description</th>
+    <th>Auth Required</th>
   </tr>
   <tr>
     <td><strong>POST</strong></td>
     <td>/attempts</td>
-    <td>Start a module attempt</td>
-    <td>Any logged-in user</td>
+    <td>Start a new attempt for a module</td>
+    <td>Yes</td>
+  </tr>
+  <tr>
+    <td><strong>GET</strong></td>
+    <td>/attempts</td>
+    <td>List scenario attempts for a module</td>
+    <td>Yes (Learner (own attempts); Trainer/Admin (any learner))</td>
   </tr>
   <tr>
     <td><strong>POST</strong></td>
     <td>/attempts/:id/scenario-attempts</td>
-    <td>Submit an answer for a scenario</td>
-    <td>Any logged-in user</td>
-  </tr>
-  <tr>
-    <td><strong>GET</strong></td>
-    <td>/attempts</td>
-    <td>List attempts</td>
-    <td>Any logged-in user</td>
+    <td>Record an answer to one scenario within an attempt</td>
+    <td>Yes</td>
   </tr>
   <tr>
     <td><strong>GET</strong></td>
     <td>/attempts/:id</td>
-    <td>Get one attempt</td>
-    <td>Any logged-in user</td>
+    <td>View one attempt and its results</td>
+    <td>Yes (Learner (own attempt); Trainer (same organisation))</td>
   </tr>
 </table>
-
+ 
 ---
-
-## **📈Results** (`/results`)
-
+ 
+## **📈Results**
+ 
 <table>
   <tr>
     <th>Method</th>
     <th>Endpoint</th>
     <th>Description</th>
-    <th>Access</th>
+    <th>Auth Required</th>
   </tr>
   <tr>
-  <td><strong>POST</strong></td>
-  <td>/results/attempts/:attemptId/finalise</td>
-  <td>Finish an attempt and calculate the score</td>
-  <td>Any logged-in user</td>
+    <td><strong>POST</strong></td>
+    <td>/results/attempts/:attemptId/finalise</td>
+    <td>Finalise an attempt and store the result</td>
+    <td>Yes</td>
   </tr>
   <tr>
     <td><strong>GET</strong></td>
     <td>/results/me</td>
-    <td>My results</td>
-    <td>Any logged-in user</td>
+    <td>My detailed results, sorted by module and scenario</td>
+    <td>Yes</td>
   </tr>
   <tr>
     <td><strong>GET</strong></td>
     <td>/results/user/:userId</td>
-    <td>Results for one learner</td>
-    <td>Trainer/Admin</td>
+    <td>A specific learner's results</td>
+    <td>Yes (Trainer/Admin (same organisation))</td>
   </tr>
   <tr>
     <td><strong>GET</strong></td>
     <td>/results/module/:moduleId</td>
-    <td>Results for one module</td>
-    <td>Trainer/Admin</td>
+    <td>All learners' results for one module</td>
+    <td>Yes (Trainer/Admin (same organisation))</td>
   </tr>
 </table>
-
+ 
 ---
-
-
-## **📊Trainer Dashboard** (`/organisations/:orgId/trainer-dashboard`)
-
+ 
+## **📝Reports**
+ 
 <table>
   <tr>
     <th>Method</th>
     <th>Endpoint</th>
     <th>Description</th>
-    <th>Access</th>
+    <th>Auth Required</th>
+  </tr>
+  <tr>
+    <td><strong>GET</strong></td>
+    <td>/organisations/:orgId/reports/overview</td>
+    <td>Organisation-wide headline numbers for a date range</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>GET</strong></td>
+    <td>/organisations/:orgId/reports/modules</td>
+    <td>Per-module completion, score and pass rates for a date range</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>GET</strong></td>
+    <td>/organisations/:orgId/reports/modules/:moduleId</td>
+    <td>Score distribution and status breakdown for one module</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>GET</strong></td>
+    <td>/organisations/:orgId/reports/users</td>
+    <td>Per-learner completion, score and at-risk flags for a date range</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>GET</strong></td>
+    <td>/organisations/:orgId/reports/users/:userId</td>
+    <td>One learner's per-module scores and status</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>GET</strong></td>
+    <td>/organisations/:orgId/reports/export</td>
+    <td>Export the overview and module breakdown as CSV</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+</table>
+ 
+---
+ 
+## **💼Organisations**
+ 
+<table>
+  <tr>
+    <th>Method</th>
+    <th>Endpoint</th>
+    <th>Description</th>
+    <th>Auth Required</th>
+  </tr>
+  <tr>
+    <td><strong>POST</strong></td>
+    <td>/organisations</td>
+    <td>Create an organisation</td>
+    <td>Yes (Global Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>GET</strong></td>
+    <td>/organisations</td>
+    <td>List every organisation with member and module counts</td>
+    <td>Yes (Global Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>GET</strong></td>
+    <td>/organisations/:id</td>
+    <td>Get one organisation with member counts</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>PATCH</strong></td>
+    <td>/organisations/:id</td>
+    <td>Rename an organisation</td>
+    <td>Yes (Trainer/Admin)</td>
+  </tr>
+  <tr>
+    <td><strong>DELETE</strong></td>
+    <td>/organisations/:id</td>
+    <td>Delete an organisation</td>
+    <td>Yes (Global Admin)</td>
+  </tr>
+</table>
+ 
+---
+ 
+## **📊Trainer Dashboard**
+ 
+<table>
+  <tr>
+    <th>Method</th>
+    <th>Endpoint</th>
+    <th>Description</th>
+    <th>Auth Required</th>
   </tr>
   <tr>
     <td><strong>GET</strong></td>
     <td>/organisations/:orgId/trainer-dashboard</td>
-    <td>Dashboard overview</td>
-    <td>Trainer/Admin</td>
+    <td>Headline training statistics for the organisation</td>
+    <td>Yes (Trainer/Admin)</td>
   </tr>
   <tr>
     <td><strong>GET</strong></td>
     <td>/organisations/:orgId/trainer-dashboard/activity</td>
-    <td>Recent activity</td>
-    <td>Trainer/Admin</td>
+    <td>Ten most recent learner activity items</td>
+    <td>Yes (Trainer/Admin)</td>
   </tr>
 </table>
 
----
-
-## **📝Reports** (`/organisations/:orgId/reports`)
-<table>
-  <tr>
-    <th>Method</th>
-    <th>Endpoint</th>
-    <th>Description</th>
-    <th>Access</th>
-  </tr>
-  <tr>
-  <td><strong>GET</strong></td>
-  <td>/organisations/:orgId/reports/overview</td>
-  <td>Organisation overview</td>
-  <td>Trainer/Admin</td>
-  </tr>
-  <tr>
-  <td><strong>GET</strong></td>
-  <td>/organisations/:orgId/reports/modules</td>
-  <td>Breakdown by module</td>
-  <td>Trainer/Admin</td>
-  </tr>
-  <tr>
-  <td><strong>GET</strong></td>
-  <td>/organisations/:orgId/reports/modules/:moduleId</td>
-  <td>Detail for one module</td>
-  <td>Trainer/Admin</td>
-  </tr>
-  <tr>
-  <td><strong>GET</strong></td>
-  <td>/organisations/:orgId/reports/users </td>
-  <td>Breakdown by user </td>
-  <td>Trainer/Admin</td>
-  </tr>
-  <tr>
-  <td><strong>GET</strong></td>
-  <td>/organisations/:orgId/reports/users/:userId</td>
-  <td>Detail for one user</td>
-  <td>Trainer/Admin</td>
-  </tr>
-  <tr>
-  <td><strong>GET</strong></td> 
-  <td>/organisations/:orgId/reports/export</td>
-  <td>Export report data</td>
-  <td>Trainer/Admin</td>
-  </tr>
-  </table>
-
-  ---
-
-  ## **⚕️Health check**
-  <table>
-  <tr>
-  <th>Method</th> 
-  <th>Endpoint</th> 
-  <th>Description</th> 
-  <th>Access</th>
-  </tr>
-  <tr>
-  <td><strong>GET</strong></td> 
-  <td>/</td> 
-  <td>Check the API is running</td>
-  <td>Public</td> 
-  </tr>
-  </table>
 
 
 # **⚙️Installation**
