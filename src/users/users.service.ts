@@ -457,10 +457,17 @@ export class UsersService {
 
     this.assertCanViewOrEdit(user, requester);
 
-    //Only the account owner can change a password
-    if (updateUserDto.password !== undefined && user.id !== requester.userId) {
+    //Trainers may reset a learner's password in their organisation (FR-005),
+    //global admins may reset anyone's. Otherwise only the account owner can.
+    const isResettingOther =
+      updateUserDto.password !== undefined && user.id !== requester.userId;
+    if (
+      isResettingOther &&
+      requester.role !== Role.GLOBAL_ADMIN &&
+      user.role !== Role.LEARNER
+    ) {
       throw new ForbiddenException(
-        'Only the account owner can change the password',
+        "Trainers may only reset learners' passwords. Ask a global admin to reset staff passwords.",
       );
     }
 
@@ -484,6 +491,14 @@ export class UsersService {
       where: { id },
       data,
     });
+
+    //Sign the user out everywhere when someone else resets their password
+    if (isResettingOther) {
+      await this.prisma.refreshToken.updateMany({
+        where: { userId: id, revokedAt: null },
+        data: { revokedAt: new Date() },
+      });
+    }
 
     return this.toSafeUser(updated);
   }
